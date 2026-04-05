@@ -25,31 +25,32 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>
   exact?: boolean
   children?: NavChild[]
+  portfolioDisabled?: boolean
 }
 
 const navItems: NavItem[] = [
-  { href: "/max-2", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/max-2", label: "Dashboard", icon: LayoutDashboard, exact: true, portfolioDisabled: true },
   // { href: "/max-2/sourcing", label: "Sourcing", icon: Search },
   // { href: "/max-2/recon", label: "Inspection & Recon", icon: Timer },
   {
-    href: "/max-2/studio", label: "Merchandising", icon: Camera,
+    href: "/max-2/studio", label: "Merchandising", icon: Camera, portfolioDisabled: true,
     children: [
       { href: "/max-2/studio", label: "Overview" },
       { href: "/max-2/studio/add", label: "Add New Vehicle" },
       { href: "/max-2/studio/inventory", label: "Active Inventory" },
     ],
   },
-  { href: "/max-2/marketing", label: "Marketing", icon: Megaphone },
+  { href: "/max-2/marketing", label: "Marketing", icon: Megaphone, portfolioDisabled: true },
   { href: "/max-2/sales", label: "Sales", icon: ShoppingCart },
-  { href: "/max-2/service", label: "Service", icon: Wrench },
+  { href: "/max-2/service", label: "Service", icon: Wrench, portfolioDisabled: true },
   {
-    href: "/max-2/lot-view", label: "Lot View", icon: Car,
+    href: "/max-2/lot-view", label: "Lot View", icon: Car, portfolioDisabled: true,
     children: [
       { href: "/max-2/lot-view", label: "Overview" },
       { href: "/max-2/lot-view/inventory", label: "Lot Inventory" },
     ],
   },
-  { href: "/max-2/customers", label: "Customers", icon: Users },
+  { href: "/max-2/customers", label: "Customers", icon: Users, portfolioDisabled: true },
 ]
 
 export default function Max2Layout({ children }: { children: React.ReactNode }) {
@@ -63,33 +64,49 @@ export default function Max2Layout({ children }: { children: React.ReactNode }) 
     <nav className="flex flex-col gap-0.5 px-3 py-4">
       {navItems.map((item) => {
         const Icon = item.icon
-        const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href)
+        const isActive = item.href === "/max-2/sales"
+          ? true
+          : (item.exact ? pathname === item.href : pathname.startsWith(item.href))
         const hasChildren = item.children && item.children.length > 0
-        const isExpanded = hasChildren && (hoveredParent === item.href || isActive)
+        const isExpanded = hasChildren && !item.portfolioDisabled && (hoveredParent === item.href || isActive)
 
         return (
           <div
             key={item.href}
-            onMouseEnter={() => hasChildren && !collapsed && setHoveredParent(item.href)}
-            onMouseLeave={() => hasChildren && !collapsed && setHoveredParent(null)}
+            onMouseEnter={() => hasChildren && !collapsed && !item.portfolioDisabled && setHoveredParent(item.href)}
+            onMouseLeave={() => hasChildren && !collapsed && !item.portfolioDisabled && setHoveredParent(null)}
           >
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
-                collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2",
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
-            </Link>
+            {item.portfolioDisabled ? (
+              <span
+                title={collapsed ? item.label : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+                  collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2",
+                  "text-muted-foreground cursor-default"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>{item.label}</span>}
+              </span>
+            ) : (
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                title={collapsed ? item.label : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+                  collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2",
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {!collapsed && <span>{item.label}</span>}
+              </Link>
+            )}
 
-            {hasChildren && !collapsed && (
+            {hasChildren && !collapsed && !item.portfolioDisabled && (
               <div
                 className={cn(
                   "overflow-hidden transition-all duration-200 ease-in-out",

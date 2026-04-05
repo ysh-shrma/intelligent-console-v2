@@ -7,7 +7,7 @@ const STATIC_FILE = /\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|json|webmanifest
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  if (pathname.startsWith("/max-2")) {
+  if (pathname.startsWith("/max-2/sales")) {
     return NextResponse.next()
   }
   if (pathname.startsWith("/api")) {
@@ -18,7 +18,7 @@ export function middleware(request: NextRequest) {
   }
 
   const url = request.nextUrl.clone()
-  url.pathname = "/max-2"
+  url.pathname = "/max-2/sales"
   url.search = ""
   return NextResponse.redirect(url)
 }
